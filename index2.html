@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inicio de sesión - Facebook</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet" />
+  <style>
+    /* Reset and base */
+    * {
+      box-sizing: border-box;
+    }
+    body, html {
+      margin: 0; 
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background-color: #ffffff; /* Fondo blanco */
+      color: #050505; /* Texto negro */
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Container centers content */
+    .container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0 24px;
+      gap: 32px;
+      text-align: center;
+      background-color: #ffffff;
+      color: #050505;
+    }
+
+    /* Language selector */
+    .language-selector {
+      position: relative;
+      font-weight: 600;
+      font-size: 14px;
+      user-select: none;
+      color: #606770e7;
+      cursor: pointer;
+      width: max-content;
+      outline-offset: 2px;
+    }
+    .language-selector button {
+      background: none;
+      border: none;
+      color: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .language-selector button:focus {
+
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    .language-selector button::after {
+      content: "▼";
+      font-size: 0.6em;
+      margin-left: 4px;
+      user-select: none;
+      color: #3b3d3c6e;
+    }
+
+    .language-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 4px;
+      background-color: #fbfcfd;
+      border-radius: 6px;
+      min-width: 120px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 1000;
+    }
+    .language-menu.show {
+      display: block;
+    }
+    .language-menu button {
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      padding: 8px 12px;
+      color: rgb(9, 9, 9);
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .language-menu button:hover,
+    .language-menu button:focus {
+      background-color: #5e6063;
+      outline: none;
+    }
+
+    /* Facebook logo circle with white 'f' */
+    .fb-logo {
+      background-color: #1877f2;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto;
+      box-shadow: 0 2px 6px #1877f2(24, 119, 242, 0.4);
+    }
+    .fb-logo svg {
+      width: 36px;
+      height: 36px;
+      display: block;
+      fill: white;
+    }
+
+    /* Form container */
+    form {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center; /* Center children horizontally */
+      text-align: center;
+    }
+
+    /* Inputs */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      padding: 14px 16px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1.5px solid #ccd0d5;
+      background-color: white;
+      color: #050505;
+      outline-offset: 2px;
+      transition: border-color 0.3s ease;
+      caret-color: #1877f2;
+      width: 100%;
+      max-width: 360px;
+      box-sizing: border-box;
+    }
+    input::placeholder {
+      color: #90948c;
+    }
+    input:focus {
+      border-color: #1877f2;
+      box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.3);
+      background-color: white;
+      color: #050505;
+    }
+
+    /* Primary button: oval shaped blue background with white text */
+    button.primary-btn {
+      background-color: #1877f2;
+      color: white;
+      font-weight: 600;
+      padding: 14px 0;
+      font-size: 16px;
+      border-radius: 25px;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+      max-width: 360px;
+      transition: background-color 0.25s ease;
+    }
+    button.primary-btn:hover,
+    button.primary-btn:focus {
+      background-color: #165ecc;
+      outline: none;
+    }
+    button.primary-btn:focus {
+      outline: 3px solid #74a9ff;
+      outline-offset: 2px;
+    }
+
+    /* Link styles */
+    a.forgot-link {
+      text-decoration: none;
+      font-size: 14px;
+      color: #232222;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      display: block;
+      margin-top: 6px;
+      margin-bottom: 14px;
+      transition: text-decoration 0.2s;
+      max-width: 360px;
+      text-align: center; /* Center text */
+      width: 100%;
+    }
+    a.forgot-link:hover,
+    a.forgot-link:focus {
+      text-decoration: underline;
+      outline: none;
+    }
+
+    /* Secondary button: oval rectangular with blue border and text */
+    button.secondary-btn {
+      background-color: transparent;
+      color: #1877f2;
+      font-weight: 600;
+      padding: 14px 0;
+      font-size: 16px;
+      border-radius: 25px;
+      border: 2px solid #1877f2;
+      cursor: pointer;
+      width: 100%;
+      max-width: 360px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    button.secondary-btn:hover,
+    button.secondary-btn:focus {
+      background-color: #d5e5ff;
+      color: #0b54a0;
+      outline: none;
+    }
+   
+    /* Footer */
+    footer {
+      padding: 12px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #606770;
+      user-select: none;
+      position: sticky;
+      bottom: 0;
+      background: white;
+      border-top: 1px solid #ddd;
+      z-index: 10;
+    }
+    .footer-logo {
+      width: 74px;
+      height: auto;
+      user-select: none;
+    }
+    .footer-meta-text {
+      font-size: 12px;
+      color: #3d3f3d;
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .footer-links a {
+      color: #60706a;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover,
+    .footer-links a:focus {
+      color: #1d1d1e;
+      outline: none;
+    }
+
+    
+
+    /* Screen reader only */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-label="Pantalla de inicio de sesión de Facebook">
+    <div class="language-selector" id="languageSelector">
+      <button aria-haspopup="true" aria-expanded="false" aria-controls="languageMenu" id="languageToggle" type="button">
+        Español
+      </button>
+      <div class="language-menu" id="languageMenu" role="menu" aria-label="Seleccionar idioma">
+        <button type="button" role="menuitem" data-lang="es">Español</button>
+        <button type="button" role="menuitem" data-lang="en">English</button>
+        <button type="button" role="menuitem" data-lang="fr">Français</button>
+        <button type="button" role="menuitem" data-lang="de">Deutsch</button>
+        <button type="button" role="menuitem" data-lang="zh">中文</button>
+      </div>
+    </div>
+
+    <div class="fb-logo" aria-hidden="true" title="Logo de Facebook">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" >
+        <path fill="white" d="M22.675 0h-21.35C.593 0 0 .593 0 1.326v21.348C0 23.408.593 24 1.326 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.464.099 2.796.143v3.24l-1.918.001c-1.504 0-1.796.715-1.796 1.763v2.31h3.59l-.467 3.621h-3.123V24h6.116c.73 0 1.324-.592 1.324-1.326V1.326C24 .593 23.408 0 22.675 0z"/>
+      </svg>
+    </div>
+
+    <form action="#" method="post" aria-label="Formulario de inicio de sesión">
+      <label for="email" class="sr-only" id="labelEmail">Celular o correo electrónico</label>
+      <input type="text" id="email" name="email" autocomplete="username" placeholder="Celular o correo electrónico" required aria-required="true" />
+
+      <label for="password" class="sr-only" id="labelPassword">Contraseña</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Contraseña" required aria-required="true" />
+
+      <button type="submit" class="primary-btn" aria-label="Iniciar sesión" id="btnLogin">Iniciar sesión</button>
+      
+      <a href="#" class="forgot-link" tabindex="0" id="linkForgotPassword">¿Olvidaste tu contraseña?</a>
+      
+      <button type="button" class="secondary-btn" aria-label="Crear cuenta nueva" id="btnCreateAccount">Crear cuenta nueva</button>
+    </form>
+  </div>
+
+  <footer role="contentinfo" aria-label="Pie de página de Facebook">
+    <img src="https://placehold.co/74x20?text=Meta+Logo" alt="Logo de Meta" class="footer-logo" />
+    <div class="footer-meta-text">Meta</div>
+    <nav class="footer-links" aria-label="Enlaces de pie de página">
+      <a href="#" tabindex="0">Información</a>
+      <a href="#" tabindex="0">Ayuda</a>
+      <a href="#" tabindex="0">Más</a>
+    </nav>
+  </footer>
+
+  <script>
+    (() => {
+      const translations = {
+        es: {
+          languageName: "Español",
+          placeholderEmail: "Celular o correo electrónico",
+          placeholderPassword: "Contraseña",
+          labelEmail: "Celular o correo electrónico",
+          labelPassword: "Contraseña",
+          btnLogin: "Iniciar sesión",
+          linkForgotPassword: "¿Olvidaste tu contraseña?",
+          btnCreateAccount: "Crear cuenta nueva"
+        },
+        en: {
+          languageName: "English",
+          placeholderEmail: "Mobile number or email",
+          placeholderPassword: "Password",
+          labelEmail: "Mobile number or email",
+          labelPassword: "Password",
+          btnLogin: "Log In",
+          linkForgotPassword: "Forgot password?",
+          btnCreateAccount: "Create new account"
+        },
+        fr: {
+          languageName: "Français",
+          placeholderEmail: "Mobile ou e-mail",
+          placeholderPassword: "Mot de passe",
+          labelEmail: "Mobile ou e-mail",
+          labelPassword: "Mot de passe",
+          btnLogin: "Connexion",
+          linkForgotPassword: "Mot de passe oublié ?",
+          btnCreateAccount: "Créer un compte"
+        },
+        de: {
+          languageName: "Deutsch",
+          placeholderEmail: "Handynummer oder E-Mail",
+          placeholderPassword: "Passwort",
+          labelEmail: "Handynummer oder E-Mail",
+          labelPassword: "Passwort",
+          btnLogin: "Anmelden",
+          linkForgotPassword: "Passwort vergessen?",
+          btnCreateAccount: "Neues Konto erstellen"
+        },
+        zh: {
+          languageName: "中文",
+          placeholderEmail: "手机号码或邮箱",
+          placeholderPassword: "密码",
+          labelEmail: "手机号码或邮箱",
+          labelPassword: "密码",
+          btnLogin: "登录",
+          linkForgotPassword: "忘记密码？",
+          btnCreateAccount: "创建新帐户"
+        }
+      };
+
+      const languageToggle = document.getElementById('languageToggle');
+      const languageMenu = document.getElementById('languageMenu');
+      const languageSelector = document.getElementById('languageSelector');
+
+      const inputEmail = document.getElementById('email');
+      const inputPassword = document.getElementById('password');
+      const labelEmail = document.getElementById('labelEmail');
+      const labelPassword = document.getElementById('labelPassword');
+      const btnLogin = document.getElementById('btnLogin');
+      const linkForgotPassword = document.getElementById('linkForgotPassword');
+      const btnCreateAccount = document.getElementById('btnCreateAccount');
+      
+      let currentLang = 'es';
+
+      function applyTranslations(lang) {
+        const t = translations[lang];
+        if (!t) return;
+        
+        languageToggle.textContent = t.languageName;
+
+        inputEmail.placeholder = t.placeholderEmail;
+        inputPassword.placeholder = t.placeholderPassword;
+
+        labelEmail.textContent = t.labelEmail;
+        labelPassword.textContent = t.labelPassword;
+
+        btnLogin.textContent = t.btnLogin;
+        btnLogin.setAttribute('aria-label', t.btnLogin);
+
+        linkForgotPassword.textContent = t.linkForgotPassword;
+
+        btnCreateAccount.textContent = t.btnCreateAccount;
+        btnCreateAccount.setAttribute('aria-label', t.btnCreateAccount);
+      }
+
+      function closeMenu() {
+        languageMenu.classList.remove('show');
+        languageToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      languageToggle.addEventListener('click', () => {
+        const expanded = languageToggle.getAttribute('aria-expanded') === 'true';
+        if (expanded) {
+          closeMenu();
+        } else {
+          languageMenu.classList.add('show');
+          languageToggle.setAttribute('aria-expanded', 'true');
+          const firstItem = languageMenu.querySelector('button');
+          if (firstItem) firstItem.focus();
+        }
+      });
+
+      languageMenu.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selectedLang = btn.getAttribute('data-lang');
+          if (translations[selectedLang]) {
+            currentLang = selectedLang;
+            applyTranslations(currentLang);
+          }
+          closeMenu();
+          languageToggle.focus();
+        });
+      });
+
+      document.addEventListener('click', (event) => {
+        if (!languageSelector.contains(event.target)) {
+          closeMenu();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeMenu();
+          languageToggle.focus();
+        }
+      });
+
+      // Initialize
+      applyTranslations(currentLang);
+    })();
+  </script>
+</body>
+</html>
